@@ -6,10 +6,10 @@
 
 # ============================================================
 # ENSO & Childhood Stunting in Brazil — Full Analysis Script
-# Revised version — all four ENSO-FOOD CPI specifications
+# Revised version — all four ENSO-IPCA specifications
 # ============================================================
 # PART I  — National mechanisms (2000–2025)
-# PART II — ENSO → FOOD CPI: four model specifications
+# PART II — ENSO → IPCA: four model specifications
 # PART III— Climatic pathways (2010–2024)
 # PART IV — State-level panel (2010–2024)
 # PART V  — Regional summary
@@ -42,7 +42,7 @@ national <- data.frame(
   enso       = c(-0.65,-0.22,0.96,0.12,0.53,-0.20,0.46,-0.97,-0.48,0.77,
                  -1.24,-0.76,0.12,-0.29,0.33,1.92,-0.42,-0.27,0.40,0.37,
                  -0.77,-0.64,-0.92,1.38,-0.13),
-  Food CPI       = c(32.18,35.27,42.14,45.29,47.04,47.97,48.57,53.80,59.78,61.67,
+  ipca       = c(32.18,35.27,42.14,45.29,47.04,47.97,48.57,53.80,59.78,61.67,
                  68.08,72.98,80.18,86.97,93.96,105.24,114.30,112.17,116.69,124.14,
                  141.63,152.89,170.70,172.40,185.70)
 )
@@ -59,7 +59,7 @@ national_dt <- national %>%
     pou_dt      = detrend(pou,        year),
     anemia_dt   = detrend(anemia_mom, year),
     meat_dt     = detrend(meat,       year),
-    Food CPI_dt     = detrend(Food CPI,       year),
+    ipca_dt     = detrend(ipca,       year),
     enso_dt     = detrend(enso,       year)
   )
 national_dt$enso_lag1_dt <- c(NA, national_dt$enso_dt[-nrow(national_dt)])
@@ -80,7 +80,7 @@ cat("--- PEARSON CORRELATIONS (detrended series) ---\n")
 cor_pou_stunt  <- cor.test(national_dt$pou_dt,       national_dt$stunting_dt)
 cor_anem_stunt <- cor.test(national_dt$anemia_dt,    national_dt$stunting_dt)
 cor_meat_stunt <- cor.test(national_dt$meat_dt,      national_dt$stunting_dt)
-cor_Food CPI_meat  <- cor.test(national_dt$Food CPI_dt,      national_dt$meat_dt)
+cor_ipca_meat  <- cor.test(national_dt$ipca_dt,      national_dt$meat_dt)
 
 cat(sprintf("PoU    ↔ Stunting : r = %.3f (p = %.4f)\n",
             cor_pou_stunt$estimate,  cor_pou_stunt$p.value))
@@ -88,13 +88,13 @@ cat(sprintf("Anemia ↔ Stunting : r = %.3f (p = %.4f)\n",
             cor_anem_stunt$estimate, cor_anem_stunt$p.value))
 cat(sprintf("Meat   ↔ Stunting : r = %.3f (p = %.4f)\n",
             cor_meat_stunt$estimate, cor_meat_stunt$p.value))
-cat(sprintf("FOOD CPI   → Meat     : r = %.3f (p = %.4f)\n\n",
-            cor_Food CPI_meat$estimate,  cor_Food CPI_meat$p.value))
+cat(sprintf("IPCA   → Meat     : r = %.3f (p = %.4f)\n\n",
+            cor_ipca_meat$estimate,  cor_ipca_meat$p.value))
 
-# --- FOOD CPI → Meat (detrended) ---------------------------------
-cat("--- MODEL: FOOD CPI → Meat consumption (detrended) ---\n")
-m_Food CPI_meat <- lm(meat_dt ~ Food CPI_dt, data = national_dt)
-print(summary(m_Food CPI_meat))
+# --- IPCA → Meat (detrended) ---------------------------------
+cat("--- MODEL: IPCA → Meat consumption (detrended) ---\n")
+m_ipca_meat <- lm(meat_dt ~ ipca_dt, data = national_dt)
+print(summary(m_ipca_meat))
 
 # --- Meat → Stunting -----------------------------------------
 cat("\n--- MODEL: Meat → Stunting ---\n")
@@ -108,16 +108,16 @@ print(summary(m_enso_stunt))
 
 # --- Final multivariate model (detrended) --------------------
 cat("\n--- FINAL MULTIVARIATE MODEL (detrended) ---\n")
-cat("Stunting ~ PoU + Anemia + Meat + FOOD CPI + ENSO(t-1)\n\n")
-m_final <- lm(stunting_dt ~ pou_dt + anemia_dt + meat_dt + Food CPI_dt + enso_lag1_dt,
+cat("Stunting ~ PoU + Anemia + Meat + IPCA + ENSO(t-1)\n\n")
+m_final <- lm(stunting_dt ~ pou_dt + anemia_dt + meat_dt + ipca_dt + enso_lag1_dt,
               data = nat_dt)
 print(summary(m_final))
 
 # ============================================================
-# PART II — ENSO → FOOD CPI: FOUR MODEL SPECIFICATIONS
+# PART II — ENSO → IPCA: FOUR MODEL SPECIFICATIONS
 # ============================================================
 cat("\n============================================================\n")
-cat("PART II — ENSO → FOOD CPI: FOUR MODEL SPECIFICATIONS\n")
+cat("PART II — ENSO → IPCA: FOUR MODEL SPECIFICATIONS\n")
 cat("(Following Hsiang & Meng, 2015)\n")
 cat("============================================================\n\n")
 
@@ -143,26 +143,26 @@ df <- national %>%
 
 # --- Model 1: Linear -----------------------------------------
 cat("--- MODEL 1: LINEAR (baseline Hsiang & Meng) ---\n")
-m_lin <- lm(Food CPI ~ enso + enso_lag1 + t, data = df)
+m_lin <- lm(ipca ~ enso + enso_lag1 + t, data = df)
 print(summary(m_lin))
 
 # --- Model 2: Cubic ------------------------------------------
 cat("\n--- MODEL 2: CUBIC ---\n")
-m_cub <- lm(Food CPI ~ enso + enso2 + enso3 +
+m_cub <- lm(ipca ~ enso + enso2 + enso3 +
                    enso_lag1 + enso_lag2 + enso_lag3 + t, data = df)
 print(summary(m_cub))
 
 # --- Model 3: GAM --------------------------------------------
 cat("\n--- MODEL 3: GAM ---\n")
-m_gam <- gam(Food CPI ~ s(enso) + t, data = df)
+m_gam <- gam(ipca ~ s(enso) + t, data = df)
 print(summary(m_gam))
 cat("\n--- ANOVA: GAM vs Linear ---\n")
-m_gam_lin <- gam(Food CPI ~ enso + t, data = df)
+m_gam_lin <- gam(ipca ~ enso + t, data = df)
 print(anova(m_gam_lin, m_gam, test = "F"))
 
 # --- Model 4: Dummy (preferred) ------------------------------
 cat("\n--- MODEL 4: DUMMY (preferred specification) ---\n")
-m_dum <- lm(Food CPI ~ d_weak_nina + d_neutral + d_weak_nino + d_strong_nino +
+m_dum <- lm(ipca ~ d_weak_nina + d_neutral + d_weak_nino + d_strong_nino +
                    dl_weak_nina + dl_neutral + dl_weak_nino + dl_strong_nino + t,
             data = df)
 print(summary(m_dum))
@@ -299,7 +299,7 @@ panel <- bind_rows(panel_list) %>%
   group_by(state) %>%
   mutate(stunting_z = scale(stunting)[,1]) %>%
   ungroup() %>%
-  left_join(national %>% select(year, enso, Food CPI), by = "year")
+  left_join(national %>% select(year, enso, ipca), by = "year")
 
 climate_nat <- panel %>%
   group_by(year) %>%
@@ -377,16 +377,16 @@ cat("\n=== Analysis complete ===\n")
 #Fig. 1 — ENSO variability and annual Food CPI variation (%), Brazil (2001–2024)#
 library(tidyverse)
 
-# Define Food CPI_raw 
-Food CPI_raw <- c(32.18,35.27,42.14,45.29,47.04,47.97,48.57,53.80,59.78,61.67,
+# Definir ipca_raw explicitamente
+ipca_raw <- c(32.18,35.27,42.14,45.29,47.04,47.97,48.57,53.80,59.78,61.67,
               68.08,72.98,80.18,86.97,93.96,105.24,114.30,112.17,116.69,124.14,
               141.63,152.89,170.70,172.40,185.70)
 
-# Calculate annual variation - national dataframe
+# Calcular variação anual dentro do dataframe nacional
 national <- national %>%
-  mutate(foodcpi_var = c(NA, diff(Food CPI) / Food CPI[-25] * 100))
+  mutate(foodcpi_var = c(NA, diff(ipca) / ipca[-25] * 100))
 
-# Create Graphic dataframe 
+# Criar dataframe para o gráfico
 df_fig1 <- national %>%
   filter(!is.na(foodcpi_var)) %>%
   mutate(category = case_when(
@@ -400,7 +400,7 @@ df_fig1 <- national %>%
     "Strong El Niño","Weak El Niño","Neutral","Weak La Niña","Strong La Niña"
   )))
 
-# Graphic
+# Gráfico
 ggplot(df_fig1, aes(x = year)) +
   geom_rect(aes(xmin=year-0.5, xmax=year+0.5,
                 ymin=-Inf, ymax=Inf, fill=category), alpha=0.3) +
@@ -432,7 +432,7 @@ ggsave("fig1_enso_foodcpi_v2.pdf", width = 10, height = 5, dpi = 300)
 #Fig. 2 — ENSO episode effects on Food CPI — dummy model#
 library(tidyverse)
 
-# Create coef_df 
+# Criar coef_df do zero
 coef_df <- data.frame(
   label = c("Weak La Niña (t)","Neutral (t)","Weak El Niño (t)","Strong El Niño (t)",
             "Weak La Niña (t−1)","Neutral (t−1)","Weak El Niño (t−1)","Strong El Niño (t−1)"),
@@ -449,7 +449,7 @@ coef_df <- data.frame(
     label  = factor(label, levels = rev(label))
   )
 
-# Graphic
+# Gráfico
 ggplot(coef_df, aes(x = label, y = beta, fill = sig, color = sig)) +
   geom_col(alpha = 0.2, width = 0.55) +
   geom_errorbar(aes(ymin = ci_lo, ymax = ci_hi), width = 0.2, linewidth = 0.8) +
@@ -470,52 +470,183 @@ ggplot(coef_df, aes(x = label, y = beta, fill = sig, color = sig)) +
 
 ggsave("fig2_dummy_foodcpi_v3.pdf", width = 10, height = 6, dpi = 300)
 
+
 #Fig. 3 — Mean childhood stunting prevalence by state, Brazil (2010–2024)#
 install.packages("geobr")
 library(tidyverse)
-library(geobr)      # install.packages("geobr") se necessário
+library(geobr)      # install.packages("geobr") 
 library(ggplot2)
 
-# State Geo
+# ── MAP: State Stunting ─────────────────────────────────
 states_geo <- geobr::read_state(year = 2020, showProgress = FALSE)
 
-# State stunting data
 stunting_state_means <- data.frame(
-  abbrev_state = c("AC","AL","AM","AP","BA","CE","DF","ES","GO","MA",
-                   "MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN",
-                   "RO","RR","RS","SC","SE","SP","TO"),
+  abbrev_state  = c("AC","AL","AM","AP","BA","CE","DF","ES","GO","MA",
+                    "MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN",
+                    "RO","RR","RS","SC","SE","SP","TO"),
   stunting_mean = c(19.6,13.7,20.5,20.2,11.7,13.0,9.5,8.3,11.7,18.9,
                     10.8,12.4,11.7,18.4,11.4,13.6,12.8,9.7,14.6,12.6,
                     10.5,17.4,9.7,9.4,13.7,9.3,14.0)
 )
 
-# Create geometric dataframe + data
 states_geo_data <- states_geo %>%
   left_join(stunting_state_means, by = "abbrev_state") %>%
   mutate(label_pct = paste0(round(stunting_mean, 1), "%"))
 
-# Map
+centroids <- states_geo_data %>%
+  sf::st_centroid() %>%
+  mutate(
+    lon = sf::st_coordinates(.)[,1],
+    lat = sf::st_coordinates(.)[,2]
+  ) %>%
+  sf::st_drop_geometry()
+
 ggplot(states_geo_data) +
+  
   geom_sf(aes(fill = stunting_mean), color = "white", linewidth = 0.3) +
+  
   geom_sf(data = states_geo_data %>% summarise(),
-          fill = NA, color = "black", linewidth = 0.8) +
-  geom_sf_text(aes(label = abbrev_state),
-               size = 2.2, color = "gray40",
-               fontface = "plain", nudge_y = 0.6) +
-  geom_sf_text(aes(label = label_pct),
-               size = 2.5, color = "black",
-               fontface = "bold", nudge_y = -0.6) +
-  scale_fill_distiller(palette = "RdBu", direction = -1,
-                       name = "Stunting (%)") +
+          fill = NA, color = "white", linewidth = 0.9) +
+  
+  geom_text(data     = centroids,
+            aes(x = lon, y = lat + 0.25, label = abbrev_state),
+            size     = 1.9,
+            color    = "gray20",
+            fontface = "plain",
+            alpha    = 0.75) +
+  
+  geom_text(data     = centroids,
+            aes(x = lon, y = lat - 0.25, label = label_pct),
+            size     = 2.1,
+            color    = "black",
+            fontface = "bold") +
+  
+  # Gradient color
+  scale_fill_gradient(
+    low    = "#FCBBA1",   # vermelho muito claro
+    high   = "#67000D",   # vermelho muito escuro
+    name   = "Stunting (%)"
+  ) +
+  
   labs(
     title    = "Mean childhood stunting prevalence by state, Brazil (2010–2024)",
     subtitle = "% children under 5 with HAZ < −2 SD. Source: SISVAN.",
-    caption  = "Blue = low prevalence; Red = high prevalence."
+    caption  = "Light red = low prevalence; Dark red = high prevalence. State boundaries: IBGE/geobr (2020)."
   ) +
   theme_void(base_size = 11) +
-  theme(legend.position  = "right",
-        plot.title       = element_text(size = 12, face = "bold"),
-        plot.subtitle    = element_text(size = 10))
+  theme(
+    legend.position  = "right",
+    plot.title       = element_text(size = 12, face = "bold"),
+    plot.subtitle    = element_text(size = 10),
+    plot.caption     = element_text(size = 8, color = "gray50"),
+    plot.background  = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "white", color = NA)
+  )
 
-ggsave("fig3_stunting_map_v4.pdf", width = 8, height = 7, dpi = 300)
+ggsave("fig3_stunting_map_v5.png",
+       width  = 8,
+       height = 7,
+       dpi    = 300,
+       bg     = "white")
+
+
+
+#Figure - Local polynomial regression
+
+install.packages("patchwork")
+library(tidyverse)
+library(patchwork)
+library(gridExtra)
+
+# Translate region for english - panel_data
+panel_data <- panel_data %>%
+  mutate(regiao = recode(regiao,
+                         'Norte'        = 'North',
+                         'Nordeste'     = 'Northeast',
+                         'Centro-Oeste' = 'Central-West',
+                         'Sudeste'      = 'Southeast',
+                         'Sul'          = 'South'),
+         regiao = factor(regiao,
+                         levels = c('North','Northeast','Central-West',
+                                    'Southeast','South')))
+
+# Region color
+cores_regiao <- c(
+  "North"        = "#B41E1E",
+  "Northeast"    = "#EF8C14",
+  "Central-West" = "#2E7D32",
+  "Southeast"    = "#1565C0",
+  "South"        = "#6A1B9A"
+)
+
+# ── FIGURE A: Stunting × Temperature ─────────────────────────
+fig_temp <- ggplot(panel_data,
+                   aes(x = temp, y = stunting,
+                       color = regiao, fill = regiao)) +
+  geom_point(alpha = 0.20, size = 1.5) +
+  geom_smooth(method    = "loess",
+              span      = 0.85,
+              se        = TRUE,
+              alpha     = 0.15,
+              linewidth = 1.2) +
+  scale_color_manual(values = cores_regiao) +
+  scale_fill_manual(values  = cores_regiao) +
+  scale_y_continuous(limits = c(5, 30)) +
+  labs(
+    title = "A — Stunting prevalence by mean temperature",
+    x     = "Mean annual temperature (°C)",
+    y     = "Child stunting prevalence (%)",
+    color = "Region",
+    fill  = "Region"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    legend.position = "bottom",
+    plot.title      = element_text(size = 11, face = "bold")
+  )
+
+# ── FIGURE B: Stunting × Precipitation ───────────────────────
+fig_prec <- ggplot(panel_data,
+                   aes(x = prec, y = stunting,
+                       color = regiao, fill = regiao)) +
+  geom_point(alpha = 0.20, size = 1.5) +
+  geom_smooth(method    = "loess",
+              span      = 0.85,
+              se        = TRUE,
+              alpha     = 0.15,
+              linewidth = 1.2) +
+  scale_color_manual(values = cores_regiao) +
+  scale_fill_manual(values  = cores_regiao) +
+  scale_y_continuous(limits = c(5, 30)) +
+  labs(
+    title = "B — Stunting prevalence by annual precipitation",
+    x     = "Mean annual precipitation (mm)",
+    y     = "Child stunting prevalence (%)",
+    color = "Region",
+    fill  = "Region"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    legend.position = "bottom",
+    plot.title      = element_text(size = 11, face = "bold")
+  )
+
+# ── SAVE FIGURE ──────────────────────────────────
+ggsave("fig4A_lpoly_stunting_temp.pdf",
+       plot = fig_temp, width = 7, height = 5, dpi = 300)
+
+ggsave("fig4B_lpoly_stunting_prec.pdf",
+       plot = fig_prec, width = 7, height = 5, dpi = 300)
+
+# ── SAVE FIGURE - MERGED ───────────────────────────────────
+pdf("fig4_stunting_climate_combined.pdf", width = 14, height = 6)
+grid.arrange(fig_temp, fig_prec, ncol = 2)
+dev.off()
+
+png("fig4_stunting_climate_combined.png", width = 14, height = 6,
+    units = "in", res = 300)
+grid.arrange(fig_temp, fig_prec, ncol = 2)
+dev.off()
+
+cat("Figuras salvas!\n")
 
